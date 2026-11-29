@@ -19,8 +19,13 @@ public class OperationRepository {
     public List<Map<String,Object>> rows(String sql,Object... args){
         return jdbc.query(sql,(r,n)->{var m=new LinkedHashMap<String,Object>();var md=r.getMetaData();for(int i=1;i<=md.getColumnCount();i++){
             Object v=r.getObject(i);String type=md.getColumnTypeName(i);
-            if(v!=null && type.equals("timestamptz"))v=r.getObject(i,OffsetDateTime.class);
-            if(v!=null && type.equals("jsonb"))try{v=json.readValue(r.getString(i),Object.class);}catch(Exception e){throw new SQLException("Invalid JSON data",e);}
+            if(v!=null && (type.equalsIgnoreCase("timestamptz") || type.equalsIgnoreCase("timestamp with time zone")))v=r.getObject(i,OffsetDateTime.class);
+            if(v!=null && (type.equalsIgnoreCase("jsonb") || type.equalsIgnoreCase("json")))try{
+                String raw=v instanceof byte[] bytes?new String(bytes,java.nio.charset.StandardCharsets.UTF_8):r.getString(i);
+                Object parsed=json.readValue(raw,Object.class);
+                if(parsed instanceof String nested)parsed=json.readValue(nested,Object.class);
+                v=parsed;
+            }catch(Exception e){throw new SQLException("Invalid JSON data",e);}
             m.put(md.getColumnLabel(i).toLowerCase(Locale.ROOT),v);
         }return m;},args);
     }

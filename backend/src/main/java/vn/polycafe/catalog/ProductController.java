@@ -7,6 +7,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import vn.polycafe.auth.StaffUser;
+import vn.polycafe.common.PageResponse;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -18,9 +19,12 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> list(@RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "") String status,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "12") int size) {
-        return service.list(q, status, page, size);
+    public PageResponse<Product> list(@RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String categoryCode,
+            @RequestParam(defaultValue = "") String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return service.list(q, categoryCode, status, page, size);
     }
 
     @GetMapping("/{id}")

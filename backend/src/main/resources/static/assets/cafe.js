@@ -230,8 +230,9 @@
     });
   }
   async function overview() {
-    const menu = await api("/api/v1/products?size=100&page=0&status=active");
-    $("#stat-menu").textContent = menu.length;
+    const menuPage = await api("/api/v1/products?size=100&page=0&status=active");
+    const menu = Array.isArray(menuPage) ? menuPage : (menuPage.items || []);
+    $("#stat-menu").textContent = menuPage.totalElements ?? menu.length;
     if (!manager) {
       $("#recent-orders").replaceChildren(element("p", "empty-state", "Danh sách đơn và báo cáo cần quyền quản trị. Bạn có thể xem thực đơn và soạn đơn tại quầy."));
       return;
@@ -317,12 +318,14 @@
     return card;
   }
   async function loadProducts() {
-    const query = new URLSearchParams({ q: $("#product-search").value, page: productPage, size: screen === "pos" ? 60 : 12, status: screen === "pos" ? "active" : $("#product-status").value });
-    products = await api("/api/v1/products?" + query);
+    const pageSize = screen === "pos" ? 60 : 10;
+    const query = new URLSearchParams({ q: $("#product-search").value, page: productPage, size: pageSize, status: screen === "pos" ? "active" : $("#product-status").value });
+    const data = await api("/api/v1/products?" + query);
+    products = Array.isArray(data) ? data : (data.items || []);
     $("#product-grid").replaceChildren(...(products.length ? products.map(productCard) : [element("p", "empty-state", "Chưa có món phù hợp.")]));
-    if ($("#products-page")) $("#products-page").textContent = "Trang " + (productPage + 1);
+    if ($("#products-page")) $("#products-page").textContent = data.totalPages ? ("Trang " + (productPage + 1) + " / " + data.totalPages) : ("Trang " + (productPage + 1));
     if ($("#products-prev")) $("#products-prev").disabled = productPage === 0;
-    $("#products-next").disabled = products.length < (screen === "pos" ? 60 : 12);
+    $("#products-next").disabled = data.totalPages !== undefined ? (productPage + 1 >= data.totalPages) : (products.length < pageSize);
   }
   async function setupProducts() {
     let timer;

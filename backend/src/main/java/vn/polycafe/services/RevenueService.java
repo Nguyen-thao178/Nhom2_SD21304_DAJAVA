@@ -49,7 +49,43 @@ public class RevenueService {
         return Map.of("daily",serializable(daily),"collections",serializable(collections),"from",from,"to",to,
             "meta",Map.of("asOf",asOf,"generatedAt",asOf,"validUntil",((OffsetDateTime)asOf).plusSeconds(60),"scopeSummary",allowed,"metricVersion","SRS2-F08-v1","warnings",warnings,"interval","[from,to)","basis","Ngày kinh doanh của hóa đơn; hoàn tiền gắn về đơn gốc; tiền thu và còn phải thu báo riêng."));
     }
-    private Object serializable(List<Map<String,Object>> rows){
-        return rows.stream().map(row->{var result=new LinkedHashMap<String,Object>();row.forEach((k,v)->result.put(k,v instanceof BigDecimal n?n.toPlainString():v));return result;}).toList();
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Map<String,Object> topDrinks(LocalDate from,LocalDate to,UUID branch,int limit,String kind,StaffUser actor){
+        if(!to.isAfter(from)||java.time.temporal.ChronoUnit.DAYS.between(from,to)>366)throw new ApiException(400,"Chọn khoảng ngày [từ, đến), tối đa 366 ngày.");
+        if(limit<1||limit>20)throw new ApiException(400,"Số lượng top món từ 1 đến 20.");
+        String cleanKind=kind==null?"drink":kind.trim();
+        if(!Set.of("drink","food","all").contains(cleanKind))throw new ApiException(400,"Loại món thống kê không hợp lệ.");
+        List<UUID> allowed=new ArrayList<>();
+        if(branch!=null){access.require(actor,branch,"report.read");allowed.add(branch);}
+        else for(var b:access.branches(actor)){UUID id=OperationRepository.id(b,"id");try{access.require(actor,id,"report.read");allowed.add(id);}catch(ApiException denied){if(denied.status!=403)throw denied;}}
+        if(allowed.isEmpty())throw new ApiException(403,"Bạn chưa được cấp quyền báo cáo.");
+        String placeholders=String.join(",",Collections.nCopies(allowed.size(),"?"));
+        var args=new ArrayList<Object>(allowed);
+        args.add(from);args.add(to);args.add(cleanKind);args.add(cleanKind);args.add(limit);
+        var items=db.rows("""
+            SELECT m.id AS item_id,m.name AS item_name,m.category_code,m.category_name,
+                   coalesce(sum(l.quantity),0) AS total_quantity,
+                   coalesce(sum(l.quantity*l.unit_price),0) AS total_revenue,
+                   count(DISTINCT i.id) AS order_count
+            FROM invoice_line l
+            JOIN invoice i ON i.id=l.invoice_id
+            JOIN menu_item m ON m.id=l.item_id
+            WHERE i.branch_id IN ("""+placeholders+"""
+            )
+              AND i.business_date>=? AND i.business_date<?
+              AND i.status IN ('paid','refunded')
+              AND NOT i.is_compensation
+              AND l.status<>'canceled'
+              AND l.line_kind='sale'
+              AND (?='all' OR m.kind=?)
+            GROUP BY m.id,m.name,m.category_code,m.category_name
+            ORDER BY total_quantity DESC,total_revenue DESC,m.name ASC
+            LIMIT ?
+            """,args.toArray());
+        return Map.of("items",serializable(items),"from",from,"to",to,"limit",limit,"kind",cleanKind,
+            "meta",Map.of("interval","[from,to)","scopeSummary",allowed,"basis","Xếp hạng theo tổng số lượng bán từ hóa đơn đã thanh toán (trừ dòng hủy và đơn bù)."));
+    }
+    private List<Map<String,Object>> serializable(List<Map<String,Object>> rows){
+        return rows.stream().map(row->{Map<String,Object> result=new LinkedHashMap<>();row.forEach((k,v)->result.put(k,v instanceof BigDecimal n?n.toPlainString():v));return result;}).toList();
     }
 }

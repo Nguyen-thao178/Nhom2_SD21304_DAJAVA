@@ -19,13 +19,49 @@ public class ProductRepository {
     private Product row(ResultSet r,int n) throws SQLException {
         return new Product(r.getObject("id",UUID.class),r.getString("name"),r.getString("description"),r.getString("category_code"),r.getString("category_name"),r.getString("kind"),r.getString("station_kind"),r.getString("status"),r.getString("allergen_note"),r.getBigDecimal("price"),r.getObject("updated_at",OffsetDateTime.class));
     }
-    public List<Product> list(String search,String status,int page,int size) {
-        String query=SELECT+" WHERE m.kind IN ('drink','food') AND (LOWER(m.name) LIKE ? ESCAPE '!' OR LOWER(m.category_name) LIKE ? ESCAPE '!')";
-        var args=new ArrayList<Object>(); String pattern="%"+search.toLowerCase(Locale.ROOT).replace("!","!!").replace("%","!%").replace("_","!_")+"%";
+    private static String likePattern(String search) {
+        return "%"+search.toLowerCase(Locale.ROOT).replace("!","!!").replace("%","!%").replace("_","!_")+"%";
+    }
+    private static String buildWhere(String search,String categoryCode,String status,List<Object> args) {
+        String where=" WHERE m.kind IN ('drink','food') AND (LOWER(m.name) LIKE ? ESCAPE '!' OR LOWER(m.category_name) LIKE ? ESCAPE '!')";
+        String pattern=likePattern(search);
         args.add(pattern);args.add(pattern);
-        if(!status.isEmpty()) {query+=" AND m.status=?";args.add(status);}
-        query+=" ORDER BY m.created_at DESC,m.id LIMIT ? OFFSET ?";args.add(size);args.add(page*size);
+        if(!categoryCode.isEmpty()) {where+=" AND m.category_code=?";args.add(categoryCode);}
+        if(!status.isEmpty()) {where+=" AND m.status=?";args.add(status);}
+        return where;
+    }
+    public List<Product> list(String search,String categoryCode,String status,int page,int size) {
+        var args=new ArrayList<Object>();
+        String query=SELECT+buildWhere(search,categoryCode,status,args)+" ORDER BY m.created_at DESC,m.id LIMIT ? OFFSET ?";
+        args.add(size);args.add(page*size);
         return db.query(query,this::row,args.toArray());
+    }
+    public long count(String search,String categoryCode,String status) {
+        var args=new ArrayList<Object>();
+        String query="SELECT count(*) FROM menu_item m"+buildWhere(search,categoryCode,status,args);
+        Long total=db.queryForObject(query,Long.class,args.toArray());
+        return total==null?0L:total;
+    }
+    public List<Category> listCategories(String search) {
+        String pattern=likePattern(search);
+        return db.query("""
+            SELECT category_code, MIN(category_name) AS category_name, count(*) AS item_count
+            FROM menu_item
+            WHERE kind IN ('drink','food')
+              AND (LOWER(category_code) LIKE ? ESCAPE '!' OR LOWER(category_name) LIKE ? ESCAPE '!')
+            GROUP BY category_code
+            ORDER BY MIN(category_name), category_code
+            """,(r,n)->new Category(r.getString("category_code"),r.getString("category_name"),r.getLong("item_count")),pattern,pattern);
+    }
+    public Optional<Category> getCategory(String code) {
+        return db.query("""
+            SELECT category_code, MIN(category_name) AS category_name, count(*) AS item_count
+            FROM menu_item WHERE kind IN ('drink','food') AND category_code=?
+            GROUP BY category_code
+            """,(r,n)->new Category(r.getString("category_code"),r.getString("category_name"),r.getLong("item_count")),code).stream().findFirst();
+    }
+    public int renameCategory(String code,String name) {
+        return db.update("UPDATE menu_item SET category_name=?,updated_at=CURRENT_TIMESTAMP WHERE category_code=? AND kind IN ('drink','food')",name,code);
     }
     public Optional<Product> get(UUID id,boolean lock) {
         if(lock) db.queryForList("SELECT id FROM menu_item WHERE id=? FOR UPDATE",id);

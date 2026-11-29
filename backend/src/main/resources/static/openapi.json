@@ -51,12 +51,54 @@
         }
       }
     },
+    "/api/v1/categories": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "List drink/food categories with item counts",
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/v1/categories/{categoryCode}": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Get drink/food category detail",
+        "responses": {
+          "200": { "description": "Success" },
+          "404": { "description": "Not found" }
+        }
+      },
+      "put": {
+        "tags": ["catalog"],
+        "summary": "Rename category across menu items",
+        "responses": {
+          "200": { "description": "Updated" },
+          "403": { "description": "Manager role required" }
+        }
+      },
+      "patch": {
+        "tags": ["catalog"],
+        "summary": "Rename category across menu items",
+        "responses": {
+          "200": { "description": "Updated" },
+          "403": { "description": "Manager role required" }
+        }
+      }
+    },
     "/api/v1/products": {
       "get": {
         "tags": ["catalog"],
-        "summary": "List drink/food menu items with active base price",
+        "summary": "Search & paginate drink/food menu items (filter by q, categoryCode, status; default size=10)",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "categoryCode", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
         "responses": {
-          "200": { "description": "Success" },
+          "200": { "description": "Paginated products (items, page, size, totalElements, totalPages)" },
           "401": { "description": "Login required" }
         }
       },
@@ -114,13 +156,86 @@
         }
       }
     },
+    "/api/v1/staff/users": {
+      "get": {
+        "tags": ["staff"],
+        "summary": "Search & paginate staff accounts (filter by branch, q, email, status; default size=10)",
+        "responses": {
+          "200": { "description": "Paginated staff accounts" }
+        }
+      },
+      "post": {
+        "tags": ["staff"],
+        "summary": "Create staff account",
+        "responses": {
+          "200": { "description": "Created" }
+        }
+      }
+    },
+    "/api/v1/staff/users/{id}": {
+      "patch": {
+        "tags": ["staff"],
+        "summary": "Update staff full name and email",
+        "responses": {
+          "200": { "description": "Updated" }
+        }
+      }
+    },
+    "/api/v1/staff/users/{id}/reset-password": {
+      "post": {
+        "tags": ["staff"],
+        "summary": "Generate random password, save BCrypt hash in DB, and send via staff email",
+        "responses": {
+          "200": { "description": "Password reset and emailed" },
+          "400": { "description": "Missing staff email" },
+          "503": { "description": "SMTP not configured" }
+        }
+      }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "tags": ["admin-order"],
+        "summary": "List all orders for admin (paginated 10/page, filter by branch, q, status, from, to)",
+        "responses": {
+          "200": { "description": "Paginated orders" }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}": {
+      "get": {
+        "tags": ["admin-order"],
+        "summary": "Get full order detail (items, qty, unit price, total, status, staff name, created_at)",
+        "responses": {
+          "200": { "description": "Order detail" }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/cancel": {
+      "post": {
+        "tags": ["admin-order"],
+        "summary": "Cancel unpaid/unprepared order and release stock reservations",
+        "responses": {
+          "200": { "description": "Cancelled" },
+          "409": { "description": "Order already paid/prepared/cancelled" }
+        }
+      }
+    },
     "/api/v1/reports/revenue": {
       "get": {
         "tags": ["report"],
-        "summary": "Get daily revenue and payment collection summary",
+        "summary": "Get daily revenue and payment collection summary for chart & table",
         "responses": {
           "200": { "description": "Success" },
           "400": { "description": "Invalid date range (>366 days)" }
+        }
+      }
+    },
+    "/api/v1/reports/top-drinks": {
+      "get": {
+        "tags": ["report"],
+        "summary": "Top best-selling drinks (default limit=5) within date range [from, to)",
+        "responses": {
+          "200": { "description": "Top drinks list" }
         }
       }
     },
