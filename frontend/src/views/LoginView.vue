@@ -1,22 +1,39 @@
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
+import { login } from '@/services/session'
 
 const router = useRouter()
+const route = useRoute()
 
-const username = ref('barista.nam@polycafe.vn')
-const password = ref('123456')
+const username = ref('')
+const password = ref('')
 const showPassword = ref(false)
 const rememberDevice = ref(true)
+const busy = ref(false)
 const errorMessage = ref('')
 
-function handleLogin() {
-  if (!username.value.trim() || !password.value.trim()) {
+async function handleLogin() {
+  if (!username.value.trim() || !password.value) {
     errorMessage.value = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu ca làm.'
     return
   }
+  busy.value = true
   errorMessage.value = ''
-  router.push('/app/overview')
+  try {
+    const user = await login(username.value.trim(), password.value)
+    password.value = ''
+    if (user?.roles?.includes('customer')) {
+      location.assign('/customer')
+      return
+    }
+    const next = typeof route.query.next === 'string' && route.query.next.startsWith('/app/') ? route.query.next : '/app/overview'
+    await router.push(next)
+  } catch (error) {
+    errorMessage.value = error?.message || 'Tên đăng nhập hoặc mật khẩu chưa chính xác.'
+  } finally {
+    busy.value = false
+  }
 }
 </script>
 
@@ -98,11 +115,11 @@ function handleLogin() {
         <div class="flex items-center gap-6 mt-6 pt-6 border-t border-[#3d6453]/60 text-xs text-[#b8c7b8]">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#7ec89b] inline-block animate-ping"></span>
-            <span>Ca sáng: 06:30 - 14:30</span>
+            <span>Xác thực phiên bảo mật CSRF</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#e3b674] inline-block"></span>
-            <span>Chi nhánh: Hoàn Kiếm, HN</span>
+            <span>Đồng bộ đa chi nhánh</span>
           </div>
         </div>
       </main>
@@ -120,7 +137,7 @@ function handleLogin() {
           <svg class="w-3.5 h-3.5 text-[#294b3d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
           </svg>
-          Hệ thống trực tuyến v2.4
+          Kết nối máy chủ PolyCafe
         </span>
       </div>
 
@@ -137,9 +154,9 @@ function handleLogin() {
           </p>
         </div>
 
-        <!-- Error Banner (chỉ hiện khi có lỗi) -->
         <div
           v-if="errorMessage"
+          role="alert"
           class="mb-5 p-3 rounded-[9px] bg-[#fbebea] border border-[#f5c6cb]/40 flex items-start gap-2.5 text-[#a23d39] text-xs leading-snug"
         >
           <svg class="w-4 h-4 mt-0.5 shrink-0 text-[#a23d39]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,7 +171,7 @@ function handleLogin() {
         <form class="space-y-4" @submit.prevent="handleLogin">
           <div>
             <label for="username" class="block text-xs font-semibold text-[#323d36] mb-1.5">
-              Tên đăng nhập / Mã nhân viên
+              Tên đăng nhập
             </label>
             <div class="relative">
               <input
@@ -162,7 +179,9 @@ function handleLogin() {
                 v-model="username"
                 type="text"
                 name="username"
-                placeholder="VD: NV1029 hoặc email"
+                autocomplete="username"
+                maxlength="60"
+                placeholder="Nhập tên đăng nhập"
                 class="w-full border border-[#dce0d5] rounded-[9px] py-[11px] pl-3.5 pr-10 text-sm bg-white text-[#242c27] placeholder-[#9aa39b] focus:outline-none focus:ring-2 focus:ring-[#76957c] focus:border-[#76957c] transition-all"
                 required
               />
@@ -177,11 +196,8 @@ function handleLogin() {
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="password" class="block text-xs font-semibold text-[#323d36]">
-                Mật khẩu ca làm
+                Mật khẩu
               </label>
-              <a href="#" class="text-[11px] font-medium text-[#294b3d] hover:underline hover:text-[#1c352a]" @click.prevent>
-                Quên mã PIN / Mật khẩu?
-              </a>
             </div>
             <div class="relative">
               <input
@@ -189,7 +205,9 @@ function handleLogin() {
                 v-model="password"
                 :type="showPassword ? 'text' : 'password'"
                 name="password"
-                placeholder="Nhập mật khẩu ca làm"
+                autocomplete="current-password"
+                maxlength="72"
+                placeholder="Nhập mật khẩu"
                 class="w-full border border-[#dce0d5] rounded-[9px] py-[11px] pl-3.5 pr-11 text-sm bg-white text-[#242c27] placeholder-[#9aa39b] focus:outline-none focus:ring-2 focus:ring-[#76957c] focus:border-[#76957c] transition-all"
                 required
               />
@@ -215,36 +233,23 @@ function handleLogin() {
               <input v-model="rememberDevice" type="checkbox" class="w-4 h-4 rounded text-[#294b3d] border-[#dce0d5] focus:ring-[#76957c]" />
               <span class="text-xs text-[#525f56]">Ghi nhớ thiết bị này tại quầy</span>
             </label>
-            <span class="text-[11px] text-[#7d8b80] bg-[#f0f2eb] px-2 py-0.5 rounded">Quầy Thu Ngân #02</span>
           </div>
 
           <div class="pt-2">
             <button
               type="submit"
-              class="w-full min-h-[42px] rounded-[9px] font-semibold text-[13px] tracking-[0.2px] bg-[#294b3d] hover:bg-[#1f3b30] text-white flex items-center justify-center gap-2 shadow-sm hover:-translate-y-[1px] active:translate-y-0 transition-all cursor-pointer"
+              :disabled="busy"
+              class="w-full min-h-[42px] rounded-[9px] font-semibold text-[13px] tracking-[0.2px] bg-[#294b3d] hover:bg-[#1f3b30] text-white flex items-center justify-center gap-2 shadow-sm hover:-translate-y-[1px] active:translate-y-0 transition-all cursor-pointer disabled:opacity-50"
             >
-              <span>Đăng nhập</span>
+              <span>{{ busy ? 'Đang xác thực…' : 'Đăng nhập' }}</span>
               <span class="text-sm font-normal">→</span>
-            </button>
-          </div>
-
-          <div class="pt-2 flex items-center justify-center gap-2">
-            <button
-              type="button"
-              class="w-full py-2 px-3 border border-[#dce0d5] hover:border-[#b8c2b4] hover:bg-[#f5f7f0] rounded-[9px] text-xs font-semibold text-[#404c44] flex items-center justify-center gap-1.5 transition"
-              @click="handleLogin"
-            >
-              <svg class="w-3.5 h-3.5 text-[#294b3d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-              Quét thẻ nhân viên NFC / Mã QR
             </button>
           </div>
         </form>
 
         <div class="mt-6 pt-5 border-t border-[#e8ece3] text-center">
           <p class="text-xs text-[#6e7a71]">
-            Cần hỗ trợ tài khoản? <a href="#" class="font-semibold text-[#294b3d] hover:underline" @click.prevent>Liên hệ quản lý quán.</a>
+            Khách hàng thành viên? <a href="/customer" class="font-semibold text-[#294b3d] hover:underline">Mở cổng thành viên &amp; QR</a>
           </p>
         </div>
       </div>
