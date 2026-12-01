@@ -32,7 +32,11 @@ public final class WorkflowRequests {
     public record CloseShift(@NotNull UUID requestId,@NotNull @DecimalMin("0") @Digits(integer=14,fraction=0) BigDecimal countedCash,
                              @Size(max=300) String reason) {}
     public record StaffAccount(@NotNull UUID branchId,@NotBlank @Pattern(regexp="[A-Za-z0-9_.-]{3,60}") String username,
-                               @NotBlank @Size(max=150) String fullName,@NotBlank @Size(min=12,max=72) String password) {
+                               @NotBlank @Size(max=150) String fullName,@NotBlank @Size(min=12,max=72) String password,
+                               @Email @Size(max=254) String email) {
+        public StaffAccount(UUID branchId,String username,String fullName,String password){this(branchId,username,fullName,password,null);}
         @Override public String toString(){return "StaffAccount[credentials=redacted]";}
     }
+    public record StaffUpdate(UUID branchId,@NotBlank @Size(max=150) String fullName,@Email @Size(max=254) String email) {}
+    public record ResetPassword(UUID branchId,@Email @Size(max=254) String email,@Size(max=300) String reason) {}
 }

@@ -21,11 +21,42 @@ public class ProductService {
             throw new ApiException(403, "Chỉ chủ quán hoặc quản trị viên toàn hệ thống được sửa danh mục chung.");
     }
 
-    public List<Product> list(String q, String status, int page, int size) {
-        if (q.length() > 150 || page < 0 || page > 10000 || size < 1 || size > 100 || (!status.isEmpty()
-                && !Set.of("active", "paused", "seasonal", "sold_out", "archived").contains(status)))
+    public PageResponse<Product> list(String q, String categoryCode, String status, int page, int size) {
+        String cleanCategory = categoryCode == null ? "" : categoryCode.trim();
+        String cleanStatus = status == null ? "" : status.trim();
+        String cleanQuery = q == null ? "" : q.trim();
+        if (cleanQuery.length() > 150 || page < 0 || page > 10000 || size < 1 || size > 100
+                || (!cleanCategory.isEmpty() && !cleanCategory.matches("[A-Z0-9_]{1,40}"))
+                || (!cleanStatus.isEmpty() && !Set.of("active", "paused", "seasonal", "sold_out", "archived").contains(cleanStatus)))
             throw new ApiException(400, "Bộ lọc hoặc phân trang không hợp lệ.");
-        return products.list(q.trim(), status, page, size);
+        long total = products.count(cleanQuery, cleanCategory, cleanStatus);
+        var items = products.list(cleanQuery, cleanCategory, cleanStatus, page, size);
+        return PageResponse.of(items, page, size, total);
+    }
+
+    public List<Category> listCategories(String q) {
+        String cleanQuery = q == null ? "" : q.trim();
+        if (cleanQuery.length() > 100)
+            throw new ApiException(400, "Từ khóa tìm kiếm loại đồ uống quá dài.");
+        return products.listCategories(cleanQuery);
+    }
+
+    public Category getCategory(String code) {
+        if (code == null || !code.matches("[A-Z0-9_]{1,40}"))
+            throw new ApiException(400, "Mã danh mục không hợp lệ.");
+        return products.getCategory(code).orElseThrow(() -> new ApiException(404, "Không tìm thấy loại đồ uống."));
+    }
+
+    @Transactional
+    public Category renameCategory(String code, CategoryInput input, StaffUser user) {
+        requireManager(user);
+        Category before = getCategory(code);
+        String newName = input.categoryName().trim();
+        products.renameCategory(code, newName);
+        Category after = getCategory(code);
+        UUID entityId = UUID.nameUUIDFromBytes(("category:" + code).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        audit.record(user.id(), "category.rename", "menu_item", entityId, before, after);
+        return after;
     }
 
     public Product get(UUID id) {
