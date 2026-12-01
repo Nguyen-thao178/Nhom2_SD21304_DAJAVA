@@ -9,6 +9,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class ApiErrors {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ApiErrors.class);
+    @ExceptionHandler(org.springframework.jdbc.BadSqlGrammarException.class)
+    ResponseEntity<?> query(org.springframework.jdbc.BadSqlGrammarException e) {
+        log.error("Database query failed; SQL state {}", e.getSQLException().getSQLState());
+        return ResponseEntity.status(500).body(Map.of("message", "Không thể xử lý truy vấn dữ liệu. Vui lòng liên hệ quản trị."));
+    }
     @ExceptionHandler(org.springframework.web.bind.MissingRequestHeaderException.class)
     ResponseEntity<?> missingHeader(Exception e) { return ResponseEntity.badRequest().body(Map.of("message","Thiếu header bắt buộc.")); }
     @ExceptionHandler(org.springframework.dao.ConcurrencyFailureException.class)

@@ -548,7 +548,7 @@
       return acc;
     }, { orders: 0, gross: 0n, refunds: 0n, net: 0n });
     ["orders", "gross", "refunds", "net"].forEach(key => { $("#report-" + key).textContent = key === "orders" ? totals[key] : money(totals[key]); });
-    $("#report-description").textContent = data.basis;
+    $("#report-description").textContent = data.meta.basis;
     const chart = $("#report-chart"); chart.replaceChildren();
     const maximum = Math.max(1, ...reportRows.map(row => Math.abs(Number(row.net))));
     reportRows.forEach(row => {
