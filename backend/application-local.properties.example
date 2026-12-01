@@ -6,5 +6,5 @@ spring.datasource.username=postgres.cqgbiwjooadiwfdpmzru
 spring.datasource.password=taminhhoangkhang
 # First run only: creates owner only if username does not exist. Never resets a password.
 app.bootstrap.username=owner
-app.bootstrap.password=CHANGE_TO_A_STRONG_PASSWORD
+app.bootstrap.password=PolyCafe@2026
 app.bootstrap.full-name=Chủ quán PolyCafe

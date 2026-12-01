@@ -8,10 +8,10 @@ import OverviewView from '@/views/OverviewView.vue'
 import PosView from '@/views/PosView.vue'
 import ReportsView from '@/views/ReportsView.vue'
 import RecordsView from '@/views/RecordsView.vue'
-import LiveOrdersView from '@/vue/views/LiveOrdersView.vue'
-import LiveShiftsView from '@/vue/views/LiveShiftsView.vue'
-import LiveStaffView from '@/vue/views/LiveStaffView.vue'
-import LiveAuditView from '@/vue/views/LiveAuditView.vue'
+import OrdersView from '@/views/OrdersView.vue'
+import ShiftsView from '@/views/ShiftsView.vue'
+import StaffView from '@/views/StaffView.vue'
+import AuditView from '@/views/AuditView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -54,25 +54,25 @@ const router = createRouter({
         {
           path: 'orders',
           name: 'app-orders',
-          component: LiveOrdersView,
+          component: OrdersView,
           meta: { group: 'Vận hành', title: 'Đơn hàng & Hóa đơn' },
         },
         {
           path: 'shifts',
           name: 'app-shifts',
-          component: LiveShiftsView,
+          component: ShiftsView,
           meta: { group: 'Quản trị', title: 'Ca làm & Kiểm đếm' },
         },
         {
           path: 'staff',
           name: 'app-staff',
-          component: LiveStaffView,
+          component: StaffView,
           meta: { group: 'Quản trị', title: 'Nhân sự & Phân quyền' },
         },
         {
           path: 'audit',
           name: 'app-audit',
-          component: LiveAuditView,
+          component: AuditView,
           meta: { group: 'Quản trị', title: 'Nhật ký hệ thống' },
         },
         {

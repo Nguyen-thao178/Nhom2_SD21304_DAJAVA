@@ -13,6 +13,7 @@ const selectedPeriod = ref('7 ngày qua')
 const fromDate = ref(isoDate(-6))
 const toDate = ref(isoDate(1))
 const report = ref(null)
+const topDrinks = ref([])
 const busy = ref(false)
 const error = ref('')
 
@@ -42,14 +43,17 @@ async function loadReport() {
   busy.value = true
   error.value = ''
   try {
-    report.value = await api(
-      '/api/v1/reports/revenue?' +
-        new URLSearchParams({
-          from: fromDate.value,
-          to: toDate.value,
-          branch: workspace.branch,
-        }),
-    )
+    const params = new URLSearchParams({
+      from: fromDate.value,
+      to: toDate.value,
+      branch: workspace.branch,
+    })
+    const [revRes, topRes] = await Promise.all([
+      api('/api/v1/reports/revenue?' + params),
+      api('/api/v1/reports/top-drinks?' + params + '&limit=5&kind=drink').catch(() => ({ items: [] })),
+    ])
+    report.value = revRes
+    topDrinks.value = Array.isArray(topRes) ? topRes : topRes?.items || topRes?.rows || []
   } catch (e) {
     error.value = e.message || 'Không tải được báo cáo.'
   } finally {
@@ -298,6 +302,54 @@ onMounted(loadReport)
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+      <!-- 6. TOP 5 THỨC UỐNG BÁN CHẠY -->
+      <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-outline-variant/40 flex items-center justify-between">
+          <div>
+            <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+              Top 5 thức uống bán chạy
+            </h2>
+            <p class="font-body-sm text-body-sm text-outline">
+              Thống kê theo khoảng ngày đã chọn ({{ fromDate }} → {{ toDate }})
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-surface-container-low text-primary-container font-label-sm font-semibold">
+            Top 5
+          </span>
+        </div>
+        <div v-if="!topDrinks.length" class="p-6 text-center text-outline text-sm">
+          Chưa có dữ liệu thức uống bán chạy trong khoảng thời gian này.
+        </div>
+        <div v-else class="divide-y divide-surface-container">
+          <div
+            v-for="(item, idx) in topDrinks"
+            :key="item.item_id || item.name || idx"
+            class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-container-low/40 transition-colors"
+          >
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span
+                class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0"
+                :class="idx === 0 ? 'bg-[#294b3d] text-white' : 'bg-[#e9ede0] text-[#294b3d]'"
+              >
+                {{ idx + 1 }}
+              </span>
+              <div class="min-w-0">
+                <p class="font-semibold text-[14px] text-on-surface truncate">
+                  {{ item.item_name || item.name }}
+                </p>
+                <p class="text-[12px] text-outline">
+                  Đã bán: <strong class="text-on-surface">{{ item.qty_sold ?? item.quantity ?? 0 }}</strong> ly
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-semibold text-[14px] text-primary-container">
+                {{ money(item.revenue ?? item.total ?? 0) }}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </template>

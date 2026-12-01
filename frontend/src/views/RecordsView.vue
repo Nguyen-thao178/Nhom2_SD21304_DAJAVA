@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
+import PaginationBar from '@/components/PaginationBar.vue'
 
 const route = useRoute()
 
@@ -111,6 +112,8 @@ const selectedTable = ref(String(route.query.table || 'menu_item'))
 const dropdownOpen = ref(false)
 const searchQuery = ref('')
 const rows = ref([])
+const page = ref(1)
+const pageSize = 30
 const schema = ref(null)
 const after = ref('')
 const busy = ref(false)
@@ -141,6 +144,14 @@ const filteredRows = computed(() => {
   return rows.value.filter((row) =>
     Object.values(row).some((val) => val !== null && val !== undefined && String(val).toLowerCase().includes(q)),
   )
+})
+
+const pagedRows = computed(() => filteredRows.value.slice((page.value - 1) * pageSize, page.value * pageSize))
+
+watch(filteredRows, () => {
+  if ((page.value - 1) * pageSize >= filteredRows.value.length) {
+    page.value = 1
+  }
 })
 
 const editableColumns = computed(() => {
@@ -434,7 +445,7 @@ onMounted(async () => {
             </tr>
           </thead>
           <tbody class="font-body-sm text-on-surface divide-y divide-surface-container-low">
-            <tr v-for="row in filteredRows" :key="row.id" class="hover:bg-surface-container-low/40 transition-colors">
+            <tr v-for="row in pagedRows" :key="row.id" class="hover:bg-surface-container-low/40 transition-colors">
               <td v-for="col in displayColumns" :key="col" class="py-3 px-4 max-w-[240px] truncate" :title="formatCell(row[col])">
                 {{ formatCell(row[col]) }}
               </td>
@@ -472,6 +483,7 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
+      <PaginationBar v-model:page="page" :page-size="pageSize" :total="filteredRows.length" />
 
       <div class="p-4 bg-surface-container-lowest border-t border-surface-container-high flex items-center justify-between gap-3">
         <span class="font-body-sm text-outline">Đã tải {{ rows.length }} bản ghi</span>
