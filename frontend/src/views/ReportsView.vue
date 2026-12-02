@@ -340,13 +340,13 @@ onMounted(loadReport)
                   {{ item.item_name || item.name }}
                 </p>
                 <p class="text-[12px] text-outline">
-                  Đã bán: <strong class="text-on-surface">{{ item.qty_sold ?? item.quantity ?? 0 }}</strong> ly
+                  Đã bán: <strong class="text-on-surface">{{ item.total_quantity ?? item.qty_sold ?? item.quantity ?? 0 }}</strong> ly
                 </p>
               </div>
             </div>
             <div class="text-right shrink-0">
               <span class="font-semibold text-[14px] text-primary-container">
-                {{ money(item.revenue ?? item.total ?? 0) }}
+                {{ money(item.total_revenue ?? item.revenue ?? item.total ?? 0) }}
               </span>
             </div>
           </div>
