@@ -49,7 +49,7 @@ async function handleLogin() {
         <RouterLink to="/" class="flex items-center gap-3">
           <div
             class="w-9 h-9 rounded-lg flex items-center justify-center text-[#294b3d] text-xl font-bold shadow-sm select-none bg-[#e3b674]"
-            style="font-family: Georgia, serif;"
+            style="font-family: 'Playfair Display', 'Newsreader', 'Times New Roman', serif;"
           >
             P.
           </div>
@@ -68,7 +68,7 @@ async function handleLogin() {
 
         <h1
           class="text-3xl sm:text-4xl lg:text-[46px] leading-[1.15] text-[#f7faf4] mb-4 max-w-lg font-normal"
-          style="font-family: Georgia, 'Playfair Display', serif;"
+          style="font-family: 'Playfair Display', 'Newsreader', 'Times New Roman', serif;"
         >
           Một quán cà phê.<br />Nhiều điều kết nối.
         </h1>

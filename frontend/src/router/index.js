@@ -79,7 +79,7 @@ const router = createRouter({
           path: 'data',
           name: 'app-data',
           component: RecordsView,
-          meta: { group: 'Quản trị', title: 'Dữ liệu hệ thống' },
+          meta: { group: 'Quản trị', title: 'Danh mục & Dữ liệu' },
         },
       ],
     },

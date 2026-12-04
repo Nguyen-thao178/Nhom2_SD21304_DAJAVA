@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { api } from '@/api/client'
-import { workspace, money } from '@/services/workspace'
+import { workspace, money, labels } from '@/services/workspace'
+import { warningLabels } from '@/services/catalogLabels'
 
 function isoDate(delta) {
   const d = new Date()
@@ -35,7 +36,7 @@ const totals = computed(() => {
 
 const maxDailyNet = computed(() => {
   const rows = report.value?.daily || []
-  return Math.max(1, ...rows.map((r) => Math.abs(Number(r.net || 0))))
+  return Math.max(1, ...rows.map((r) => Math.abs(Number(r.net || 550))))
 })
 
 async function loadReport() {
@@ -184,7 +185,7 @@ onMounted(loadReport)
         Chốt dữ liệu lúc {{ new Date(report.meta.asOf).toLocaleString('vi-VN') }} · {{ report.meta.basis }}
       </p>
       <p v-if="report?.meta?.warnings?.length" class="p-2.5 rounded-lg bg-[#fcf1de] text-[#997139] text-xs">
-        Cảnh báo: {{ report.meta.warnings.join(', ') }}. Giá vốn thiếu không được tự điền bằng 0.
+        Lưu ý: {{ report.meta.warnings.map((w) => warningLabels[w] || w).join(' ') }} Giá vốn thiếu không được tự điền bằng 0.
       </p>
     </form>
 
@@ -256,7 +257,7 @@ onMounted(loadReport)
             :key="c.method + c.kind"
             class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low/60 text-sm"
           >
-            <span class="font-medium text-on-surface">{{ c.method }} · {{ c.kind === 'collect' ? 'Thu' : 'Hoàn' }}</span>
+            <span class="font-medium text-on-surface">{{ labels[c.method] || c.method }} · {{ c.kind === 'collect' ? 'Thu' : 'Hoàn' }}</span>
             <span class="font-semibold" :class="c.kind === 'refund' ? 'text-error' : 'text-primary-container'">
               {{ money(c.amount) }}
             </span>

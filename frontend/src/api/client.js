@@ -12,13 +12,25 @@ async function token() {
   }).then(value => { csrf = value; return value }).finally(() => { csrfRequest = null })
   return csrfRequest
 }
+function normalizeNfc(value) {
+  if (typeof value === 'string') return value.normalize('NFC')
+  if (Array.isArray(value)) return value.map(normalizeNfc)
+  if (value && typeof value === 'object') {
+    const out = {}
+    for (const [k, v] of Object.entries(value)) out[k] = normalizeNfc(v)
+    return out
+  }
+  return value
+}
+
 export async function api(path, options = {}) {
   const method = options.method || 'GET', headers = { Accept: 'application/json', ...options.headers }
   if (!['GET', 'HEAD'].includes(method)) { const value = await token(); headers[value.headerName] = value.token; headers['Content-Type'] = 'application/json' }
   let response
-  try { response = await fetch(path, { ...options, method, headers, credentials: 'include', body: options.body === undefined ? undefined : JSON.stringify(options.body) }) }
+  const body = options.body === undefined ? undefined : JSON.stringify(normalizeNfc(options.body))
+  try { response = await fetch(path, { ...options, method, headers, credentials: 'include', body }) }
   catch { throw new Error('Không kết nối được server. Chưa xác định kết quả; giữ mã yêu cầu và tải lại để kiểm tra trước khi thao tác tiếp.') }
-  const data = await response.json().catch(() => ({}))
+  const data = normalizeNfc(await response.json().catch(() => ({})))
   if (!response.ok) { if ([401, 403].includes(response.status)) clearCsrf(); throw new ApiError(response.status, data) }
   return data
 }

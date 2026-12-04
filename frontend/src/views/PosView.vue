@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, command, requestId } from '@/api/client'
-import { workspace, money } from '@/services/workspace'
+import { workspace, money, labels } from '@/services/workspace'
 
 const router = useRouter()
 
@@ -307,7 +307,7 @@ onMounted(async () => {
         <div class="flex items-center justify-between">
           <span class="font-label-sm uppercase tracking-[1.5px] text-outline text-[10px] font-bold">TẠI QUẦY</span>
           <span class="px-2 py-0.5 rounded-[5px] text-[10px] font-medium" :class="quote ? 'bg-[#edf2e9] text-[#557146]' : 'bg-[#f0f0e9] text-[#878974]'">
-            {{ quote ? 'Đã chốt giá server' : 'Chưa kiểm tra giá' }}
+            {{ quote ? 'Đã xác thực giá' : 'Chưa kiểm tra giá' }}
           </span>
         </div>
         <h2 class="font-headline-sm text-[#2f382f] font-bold text-[18px] mt-1">Đơn đang soạn</h2>
@@ -348,7 +348,7 @@ onMounted(async () => {
             @change="changed"
           >
             <option value="">Chọn bàn</option>
-            <option v-for="t in tables" :key="t.id" :value="t.id">{{ t.code }} · {{ t.status }}</option>
+            <option v-for="t in tables" :key="t.id" :value="t.id">{{ t.code }} · {{ labels[t.status] || t.status }}</option>
           </select>
         </div>
 
@@ -452,7 +452,7 @@ onMounted(async () => {
 
         <div class="flex items-center justify-between mb-4">
           <span class="font-label-md text-[#7a8076] text-[13px]">
-            {{ quote ? 'Tổng theo server' : 'Tạm tính' }}
+            {{ quote ? 'Tổng thanh toán' : 'Tạm tính' }}
           </span>
           <span class="font-currency-stat text-[#294b3d] text-[22px] font-bold">
             {{ quote ? money(quote.total) : money(estimatedSubtotal) }}
@@ -467,7 +467,7 @@ onMounted(async () => {
             @click="verifyQuote"
           >
             <span class="material-symbols-outlined text-[17px]">calculate</span>
-            <span>Kiểm tra giá server</span>
+            <span>Kiểm tra giá</span>
           </button>
 
           <button

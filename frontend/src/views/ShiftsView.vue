@@ -42,7 +42,7 @@ async function run(path, data) {
   try {
     await command(path, { ...data, requestId: keys.get(key) })
     keys.delete(key)
-    message.value = 'Server đã ghi nhận ca làm việc.'
+    message.value = 'Hệ thống đã ghi nhận ca làm việc.'
     await load()
     await capabilities()
   } catch (e) {

@@ -234,7 +234,7 @@ onMounted(loadData)
           <div class="flex items-center gap-3">
             <h2 class="text-[16px] font-bold text-[#2f382f] leading-none">Đơn vừa ghi nhận</h2>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e9ede0] text-[#294b3d] text-[10px] font-semibold">
-              Dữ liệu server
+              Cập nhật trực tiếp
             </span>
           </div>
           <RouterLink
@@ -246,7 +246,7 @@ onMounted(loadData)
           </RouterLink>
         </div>
 
-        <div v-if="loading" class="p-8 text-center text-[#7a8076] text-sm">Đang tải đơn hàng từ server…</div>
+        <div v-if="loading" class="p-8 text-center text-[#7a8076] text-sm">Đang tải danh sách đơn hàng…</div>
         <div v-else-if="!recentOrders.length" class="p-8 text-center text-[#7a8076] text-sm">
           Chưa có đơn hàng nào tại chi nhánh này.
         </div>
@@ -298,7 +298,7 @@ onMounted(loadData)
               <div class="w-[28px] h-[28px] rounded-[8px] bg-[#294b3d] text-white flex items-center justify-center text-[12px] font-bold shrink-0">01</div>
               <div>
                 <span class="text-[13px] font-semibold text-[#2f382f] block">Mở quầy POS bán hàng</span>
-                <span class="text-[11px] text-[#7a8076]">Chọn món, kiểm tra giá server &amp; tạo đơn</span>
+                <span class="text-[11px] text-[#7a8076]">Chọn món, kiểm tra giá &amp; tạo đơn</span>
               </div>
             </div>
             <span class="material-symbols-outlined text-[18px] text-[#7a8076]">chevron_right</span>

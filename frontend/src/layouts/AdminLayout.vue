@@ -33,10 +33,10 @@ const navGroups = [
   {
     title: 'QUẢN TRỊ',
     items: [
-      { label: 'Khách hàng (CRM)', to: '/app/data?table=customer', icon: 'group' },
+      { label: 'Khách hàng', to: '/app/data?table=customer', icon: 'group' },
       { label: 'Ca làm & Kiểm đếm', to: '/app/shifts', icon: 'badge' },
       { label: 'Nhân sự & Phân quyền', to: '/app/staff', icon: 'manage_accounts' },
-      { label: 'Dữ liệu hệ thống', to: '/app/data', icon: 'database', exact: true },
+      { label: 'Danh mục & Dữ liệu', to: '/app/data', icon: 'category', exact: true },
       { label: 'Nhật ký hệ thống', to: '/app/audit', icon: 'history' },
     ],
   },

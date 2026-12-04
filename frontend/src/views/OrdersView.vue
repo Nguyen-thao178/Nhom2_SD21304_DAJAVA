@@ -31,6 +31,11 @@ const reason = ref('')
 
 const keys = new Map()
 
+function channelLabel(order) {
+  if (order.table_code) return `Tại bàn (${order.table_code})`
+  return labels[order.channel] || order.channel || 'Tại quầy'
+}
+
 function statusBadgeClass(status) {
   if (['paid', 'handed_over', 'succeeded', 'approved'].includes(status)) return 'bg-[#dcfce7] text-[#15803d]'
   if (['confirmed', 'partially_paid', 'in_progress', 'ready'].includes(status)) return 'bg-[#e0f2fe] text-[#0369a1]'
@@ -70,7 +75,7 @@ async function run(path, data = {}) {
   try {
     await command(path, { ...data, requestId: keys.get(fingerprint) })
     keys.delete(fingerprint)
-    message.value = 'Server đã ghi nhận thao tác.'
+    message.value = 'Hệ thống đã ghi nhận thao tác.'
     await refresh()
   } catch (e) {
     error.value = e.message || 'Không thực hiện được thao tác.'
@@ -103,7 +108,7 @@ onMounted(refresh)
           Đơn hàng &amp; Hóa đơn
         </h1>
         <p class="text-[13px] text-[#7a8076] mt-1">
-          Giữ nguyên nội dung khi gửi lại sau lỗi mạng. Mọi chuyển trạng thái đều do server kiểm tra.
+          Theo dõi, xử lý chế biến và thanh toán đơn hàng. Mọi chuyển trạng thái đều được kiểm tra hợp lệ tự động.
         </p>
       </div>
       <div class="flex items-center gap-2.5">
@@ -168,7 +173,7 @@ onMounted(refresh)
                 @click="selectOrder(o)"
               >
                 <td class="py-3 px-4 font-mono font-semibold text-[12px] text-[#294b3d]">{{ o.invoice_no }}</td>
-                <td class="py-3 px-3 text-[12px]">{{ o.channel }} {{ o.table_code }}</td>
+                <td class="py-3 px-3 text-[12px]">{{ channelLabel(o) }}</td>
                 <td class="py-3 px-3 text-center">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold" :class="statusBadgeClass(o.status)">
                     {{ labels[o.status] || o.status }}
@@ -278,7 +283,7 @@ onMounted(refresh)
                 </span>
               </div>
               <p class="text-[12px] text-[#7a8076]">
-                Quầy: {{ l.station_name }} · Đã giao {{ l.handed_qty }}/{{ l.quantity }}
+                Quầy: {{ l.station_name || 'Chưa phân quầy' }} · Đã giao {{ l.handed_qty }}/{{ l.quantity }}
               </p>
               <p v-if="l.note" class="text-[12px] px-2.5 py-1.5 rounded-lg bg-[#fef3c7] text-[#92400e]">
                 Ghi chú: {{ l.note }}
@@ -349,7 +354,7 @@ onMounted(refresh)
               <span class="text-[11px] font-semibold text-[#7a8076]">{{ labels[t.status] || t.status }}</span>
             </div>
             <p class="text-[12px] text-[#7a8076]">
-              Thiết bị: {{ t.pager_code || 'Không dùng' }} · {{ t.returned_at ? 'Đã thu hồi' : t.pager_status }}
+              Thiết bị: {{ t.pager_code || 'Không dùng' }} · {{ t.returned_at ? 'Đã thu hồi' : (labels[t.pager_status] || t.pager_status || 'Đang sử dụng') }}
             </p>
             <div class="flex flex-wrap gap-2">
               <button
@@ -472,7 +477,7 @@ onMounted(refresh)
               <tbody class="divide-y divide-[#f2f4ec]">
                 <tr v-for="p in detail.payments" :key="p.id">
                   <td class="py-2.5 px-3 font-medium">{{ labels[p.kind] || p.kind }}</td>
-                  <td class="py-2.5 px-3">{{ p.method }}</td>
+                  <td class="py-2.5 px-3">{{ labels[p.method] || p.method }}</td>
                   <td class="py-2.5 px-3 text-right font-semibold text-[#294b3d]">{{ money(p.amount) }}</td>
                   <td class="py-2.5 px-3 font-mono">{{ p.tx_ref }}</td>
                   <td class="py-2.5 px-3 text-center">

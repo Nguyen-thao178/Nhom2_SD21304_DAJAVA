@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { api } from '@/api/client'
 import { workspace } from '@/services/workspace'
+import { actionLabels, getTableLabel } from '@/services/catalogLabels'
 import PaginationBar from '@/components/PaginationBar.vue'
 
 const rows = ref([])
@@ -94,16 +95,15 @@ onMounted(async () => {
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-[14px] font-bold text-[#294b3d]">
-            {{ a.action }} · <span class="text-[#2f382f]">{{ a.actor_name || a.actor_id }}</span>
+            {{ actionLabels[a.action] || a.action }} · <span class="text-[#2f382f]">{{ a.actor_name || 'Hệ thống' }}</span>
           </h2>
           <span class="text-[11px] text-[#7a8076]">
             {{ new Date(a.created_at).toLocaleString('vi-VN') }}
           </span>
         </div>
         <p class="text-[12px] text-[#7a8076]">
-          Đối tượng: <span class="font-mono text-[#2f382f]">{{ a.entity_type }} · {{ a.entity_id }}</span>
-          <span v-if="a.device_id"> · Thiết bị {{ a.device_id }}</span>
-          <span v-if="a.request_id"> · Mã yêu cầu {{ a.request_id }}</span>
+          Phân mục: <span class="font-semibold text-[#2f382f]">{{ getTableLabel(a.entity_type) }}</span>
+          <span v-if="a.request_id" class="ml-2 text-[11px]">· Mã yêu cầu {{ a.request_id }}</span>
         </p>
         <p v-if="a.reason" class="text-[12px] text-[#2f382f] bg-[#f7f8f3] px-3 py-1.5 rounded-lg">
           Lý do: {{ a.reason }}
