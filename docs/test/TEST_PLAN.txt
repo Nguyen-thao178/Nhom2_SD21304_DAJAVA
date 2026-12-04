@@ -1,0 +1,14 @@
+POLYCAFE TEST PLAN - 04/12/2026
+1. Muc tieu: kiem tra backend Java bang JUnit 5, khong goi Supabase that, khong sua tien/kho du lieu that.
+2. Ky thuat: EP (nhom hop le/khong hop le), BV (gia tri bien), decision table va state transition.
+3. Pham vi tu dong moi: AdminOrderController, ReportController, AdminOrderService, RevenueService, OperationRepository, PageResponse. Test cu trong backend/src/test/java van giu nguyen.
+4. Khong tuyen bo moi file Java da duoc unit test: Auth/Payment/Ticket/Inventory/Shift can bo sung test nghiep vu rieng; 39 CRUD controller co test doc danh sach/chi tiet qua ResourceControllersUnitTest; xem COVERAGE.csv. Test goi mock controller khong thay the HTTP security/validation integration test.
+5. Selenium la khung POM opt-in, KHONG chay UI trong giai doan backend-only. Locator phai doi chieu giao dien that truoc khi bat UI.
+6. Dau vao: du lieu unit test UUID ngau nhien, ngay 01/12/2026, reason Customer canceled. Khong dung password that cho mock unit test.
+7. Mau tai khoan manual local: admin1 / 123 (da xac nhan truoc do); owner / PolyCafe@2026 (chi la gia tri cau hinh, chua xac minh). Nhan vien/thanh vien: doc backend/demo-accounts.local.txt, khong sao chep password vao Git. Selenium doc TEST_USERNAME/TEST_PASSWORD.
+8. Lenh JUnit: mvn -f backend/pom.xml -Dtest=*UnitTest test
+9. Lenh TestNG: mvn -f test/pom.xml test
+10. UI opt-in: dat TEST_USERNAME, TEST_PASSWORD; mvn -f test/pom.xml -Dui.enabled=true test. Can Chrome, frontend/backend, du lieu test rieng; Selenium Manager co the tai driver.
+11. Ket qua: backend/target/surefire-reports va test/target/surefire-reports. Screenshot that bai: test/target/screenshots khi chay tu test; neu chay tu root thi target/screenshots.
+12. Dieu kien ket thuc: test backend moi pass; TestNG backend pass; UI skip duoc ghi ro, khong tinh la UI pass. Loi con lai ghi vao RESULTS.txt.
+13. Timeout trong controller test dung de phat hien treo khi goi mock, khong phai cam ket hieu nang server production.

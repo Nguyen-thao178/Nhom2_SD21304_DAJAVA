@@ -1,0 +1,31 @@
+ID,Function,Technique,Input,Expected,Automation
+TC01,PageResponse,BV,total=0 size=10,0 pages,PageResponseUnitTest
+TC02,PageResponse,BV,total=1/9/10/11/100 size=10,1/1/1/2/10 pages,PageResponseUnitTest
+TC03,Admin order list,EP/BV,page=-1/10001 size=10,400 before DAO,AdminOrderServiceUnitTest
+TC04,Admin order list,BV,size=0/101,400 before DAO,AdminOrderServiceUnitTest
+TC05,Admin order list,EP,page=0 size=10 valid branch empty DB,empty page,AdminOrderServiceUnitTest
+TC06,Admin order list,Decision table,read permission=false,403 and no DB read,AdminOrderServiceUnitTest
+TC07,Admin cancel,EP,reason empty or spaces,400 and no write,AdminOrderServiceUnitTest
+TC08,Controller cancel,Exception,service throws 409,exception preserved,AdminOrderControllerUnitTest
+TC09,Top drinks,BV,limit=-1/0/21,400 before DAO,RevenueServiceUnitTest
+TC10,Revenue period,BV,days=-1/0/367,400 before DAO,RevenueServiceUnitTest
+TC11,Repository lock,EP,table=invoice; DROP TABLE invoice,rejected before SQL,OperationRepositoryUnitTest
+TC12,Repository one,EP,no row,404,OperationRepositoryUnitTest
+TC13,Repository money,BV,9007199254740993,exact BigDecimal,OperationRepositoryUnitTest
+TC14,Admin login,EP,admin1 / 123,staff workspace if account active,LoginUiTest.staffCanLogin (opt-in)
+TC15,Login,EP,unknown_user / wrong_password,generic rejection no session,Manual planned
+TC16,Cancel draft,State transition,draft unpaid no started line -> cancel,cancelled and audit and no deletion,Planned integration
+TC17,Cancel paid,State transition,paid -> cancel,409 no mutation refund required,Planned integration
+TC18,Refund,Decision table,approved=false OR self-approved=true,reject no refund,Planned integration
+TC19,Ticket close,Decision table,delivered=false OR pagerReturned=false,reject close,Planned integration
+TC20,UI failure,Listener,assertion fails with active browser,screenshot PNG,FailureScreenshotListener (support; failure path not automatically exercised)
+TC21,Admin controller list,Parameterized/BV,page=0/1/10000 size=1/10/100,forwards arguments and returns same service object,AdminOrderControllerUnitTest.passesPagination
+TC22,Admin controller detail,EP,random UUID and mocked result,returns same service result,AdminOrderControllerUnitTest.detailReturnsServiceResult
+TC23,Admin controller cancel,EP,UUID and Command reason Customer canceled,passes exact id/body and returns result,AdminOrderControllerUnitTest.cancelPassesReasonAndId
+TC24,Admin controller timeout,Timeout,mocked detail call,completes within 1 second,AdminOrderControllerUnitTest.detailDoesNotBlock
+TC25,39 CRUD controllers,Parameterized,each controller list size=10 and UUID detail,delegates list/get to correct table,ResourceControllersUnitTest.listAndDetailUseTheirOwnTable
+TC26,Repository write,Mock verification,status=cancelled and UUID,binds arguments and returns JDBC row count,OperationRepositoryUnitTest.bindsWriteArguments
+TC27,Report controller Top drinks,Parameterized/BV,limit=1/5/20,forwards args and returns mocked items within timeout,ReportControllerUnitTest.forwardsTopLimit
+TC28,Report controller exception,Exception,service throws 403,propagates 403,ReportControllerUnitTest.propagatesForbidden
+TC29,TestNG fixture,EP,items=[HD001] total=1,items unchanged,PaginationDataTest.fixtureReady
+TC30,TestNG page count,DataProvider/BV,total=0/10/11/86 size=10,pages=0/1/2/9 after TC29,PaginationDataTest.pageCounts

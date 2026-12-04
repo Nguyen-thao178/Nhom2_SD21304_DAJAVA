@@ -1,0 +1,90 @@
+JavaFile,NewUnitTest,Status
+backend\src\main\java\vn\polycafe\api\WorkflowRequests.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\auth\AuthController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\auth\AuthService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\auth\BootstrapOwner.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\auth\SessionFilter.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\auth\StaffUser.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\auth\UserRepository.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\Category.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\CategoryController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\CategoryInput.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\Product.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\ProductController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\ProductInput.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\ProductRepository.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\catalog\ProductService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\common\ApiErrors.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\common\ApiException.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\common\AuditService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\common\PageResponse.java,PageResponseUnitTest,partial behavioral coverage
+backend\src\main\java\vn\polycafe\config\JsonSecurityConfig.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\config\RequestProtectionFilter.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\config\SecurityConfig.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\config\Utf8WebConfiguration.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\controllers\AdminOrderController.java,AdminOrderControllerUnitTest,partial behavioral coverage
+backend\src\main\java\vn\polycafe\controllers\OperationController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\controllers\StaffController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\crud\BaseCrudController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\crud\controllers\ApprovalRequestController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\AppUserController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\AsyncOperationController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\AuditLogController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\BranchController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\CashEntryController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\ComboItemController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\ComplaintController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\CustomerController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\DiningSessionController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\DiningTableController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\FulfillmentEventController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\IngredientController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\IngredientUnitController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\IntegrationConfigController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\InvoiceController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\InvoiceLineController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\InvoiceLineIngredientController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\MenuItemController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\MenuVariantController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\PagerDeviceController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\PaymentController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\PointLedgerController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\PriceRuleController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\PromotionController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\PurchaseOrderController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\PurchaseOrderLineController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\RecipeController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\RecipeLineController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\ShiftAssignmentController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\ShiftController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\StationController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\StockDocumentController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\StockDocumentLineController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\StockLotController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\StockMovementController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\SupplierController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\TicketController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\controllers\UserAccessController.java,ResourceControllersUnitTest,partial read delegation coverage
+backend\src\main\java\vn\polycafe\crud\CrudRepository.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\crud\CrudService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\crud\DatabaseStatusController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\crud\PayloadValidator.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\crud\SchemaCatalog.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\dao\OperationRepository.java,OperationRepositoryUnitTest,partial behavioral coverage
+backend\src\main\java\vn\polycafe\order\DraftOrderController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\PolyCafeApplication.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\report\ReportController.java,ReportControllerUnitTest,partial behavioral coverage
+backend\src\main\java\vn\polycafe\services\AccessService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\AdminOrderService.java,AdminOrderServiceUnitTest,partial behavioral coverage
+backend\src\main\java\vn\polycafe\services\CommandService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\InventoryService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\OperationQueryService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\OrderService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\PaymentService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\PricingService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\RevenueService.java,RevenueServiceUnitTest,partial behavioral coverage
+backend\src\main\java\vn\polycafe\services\ShiftService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\StaffService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\services\TicketService.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\web\PageController.java,,not covered by new unit suite
+backend\src\main\java\vn\polycafe\web\QrCustomerController.java,,not covered by new unit suite

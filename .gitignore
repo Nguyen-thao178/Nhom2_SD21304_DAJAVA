@@ -6,3 +6,5 @@
 *.log
 **/demo-accounts.local.txt
 .DS_Store
+
+/test/drivers/

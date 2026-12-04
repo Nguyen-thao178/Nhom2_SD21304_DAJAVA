@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PolyCafe QA" parallel="none"><listeners><listener class-name="vn.polycafe.ui.FailureScreenshotListener"/></listeners><test name="TestNG data and groups"><classes><class name="vn.polycafe.qa.PaginationDataTest"/></classes></test><test name="Selenium opt-in"><classes><class name="vn.polycafe.ui.LoginUiTest"/></classes></test></suite>

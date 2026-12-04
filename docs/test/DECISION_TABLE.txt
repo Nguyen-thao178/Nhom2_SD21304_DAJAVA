@@ -1,0 +1,9 @@
+HUY DON - API ADMIN (case 16-17 can integration test, chua tu dong moi)
+Rule | Co quyen staff.manage | Co ly do | Chua thu tien | Chua lam/giao | Ket qua
+R1   | Yes                  | Yes      | Yes           | Yes           | Huy + nha giu nguyen lieu + audit
+R2   | No                   | Any      | Any           | Any           | 403
+R3   | Any                  | No       | Any           | Any           | 400 (kiem tra ly do truoc quyen)
+R4   | Yes                  | Yes      | No            | Any           | 409, can hoan tien
+R5   | Yes                  | Yes      | Yes           | No            | 409, can xu ly ngoai le
+STATE: draft -> confirmed -> partially_paid -> paid -> refunded. draft/confirmed chua thu/chua lam co the cancel theo API admin. Khong xoa chung tu da thu.
+Phan trang API admin page bat dau 0; thanh Vue hien thi page bat dau 1. Khong nham hai loai test.

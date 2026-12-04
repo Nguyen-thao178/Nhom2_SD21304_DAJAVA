@@ -1,0 +1,8 @@
+KẾT QUẢ KIỂM THỬ - 04/12/2026
+JUnit 5: 76 trường hợp, 0 lỗi, 0 bỏ qua.
+Lệnh: mvn -f backend/pom.xml "-Dtest=*UnitTest" test
+TestNG: xem test/target/surefire-reports/TestSuite.txt; các test backend/data-driven đạt. Selenium được bỏ qua có chủ đích vì ui.enabled=false, chưa kiểm tra trình duyệt.
+Không chạy giao diện, không tạo giao dịch hoặc kết nối database thật.
+Chưa đo coverage bằng JaCoCo; COVERAGE.csv là danh sách đối chiếu test với file, không phải tỷ lệ dòng được chạy.
+Chưa kiểm chứng ảnh chụp lỗi thực tế hoặc đăng nhập UI; listener và POM đã biên dịch thành công.
+Các testcase Planned integration trong TEST_CASES.csv chưa được chạy tự động.

@@ -1,0 +1,35 @@
+HƯỚNG DẪN KIỂM THỬ POLYCAFE
+Ngày: 04/12/2026
+
+1. JUnit 5 kiểm tra backend, không mở trình duyệt và không kết nối Supabase thật.
+Chạy từ thư mục PolyCafe:
+mvn -f backend/pom.xml "-Dtest=*UnitTest" test
+Kết quả đã chạy: 76 trường hợp đạt, 0 lỗi, 0 bỏ qua.
+Bao gồm kiểm thử tham số, assertThrows(), @Timeout và assertTimeout().
+39 controller CRUD được kiểm tra dùng đúng bảng khi đọc danh sách/chi tiết. Điều này chưa chứng minh chức năng tạo/sửa/xóa hoặc phân quyền HTTP đều đúng.
+Controller AdminOrder và Report được gọi trực tiếp với service giả lập. Kiểm tra HTTP binding, CSRF và @Valid cần test tích hợp riêng.
+
+2. TestNG nằm trong module test/pom.xml.
+mvn -f test/pom.xml test
+File testng.xml ở gốc quản lý hai nhóm chạy và listener chụp ảnh.
+Nhóm smoke kiểm tra dữ liệu nền; regression/data-driven dùng @DataProvider và dependsOnMethods.
+
+3. Selenium Page Object Model là khung riêng, mặc định bỏ qua kiểm thử giao diện.
+Không kiểm tra frontend trong giai đoạn backend-only.
+Khi cần chạy UI: khởi động frontend/backend, có Chrome, đặt TEST_USERNAME và TEST_PASSWORD rồi chạy:
+mvn -f test/pom.xml "-Dui.enabled=true" test
+Locator của LoginPage đã đối chiếu input autocomplete=username và input password của LoginView.vue hiện tại.
+Mật khẩu không được ghi trong testng.xml hoặc source Selenium. Lỗi assertion khi có browser sẽ lưu ảnh trong target/screenshots của thư mục chạy Maven.
+
+4. Dữ liệu đăng nhập mẫu để thử thủ công:
+admin1 / 123: quản trị, đã xác nhận trước đó, có thể đã đổi sau đó.
+owner / PolyCafe@2026: chỉ là cấu hình mẫu, chưa xác minh mật khẩu hiện tại.
+Nhân viên/thành viên: lấy từ backend/demo-accounts.local.txt trong máy. Không commit file mật khẩu đó.
+JUnit dùng mock, không đăng nhập bằng các tài khoản thật này. Không tạo lại hoặc đặt lại mật khẩu.
+
+5. Tài liệu đi kèm:
+TEST_CASES.csv: testcase có dữ liệu đầu vào, kết quả mong đợi và test tự động tương ứng.
+DECISION_TABLE.txt: bảng quyết định hủy đơn và các chuyển trạng thái.
+COVERAGE.csv: đối chiếu toàn bộ 89 file Java, ghi rõ có/chưa có test mới.
+Các trường hợp ghi Planned integration chưa được tự động hóa; không tính vào 76 test đạt.
+Bộ mới chưa bao phủ từng function của tất cả file. Các service tiền/kho/ticket còn cần test transaction, đồng thời và lỗi rollback trước khi nghiệm thu toàn bộ.
