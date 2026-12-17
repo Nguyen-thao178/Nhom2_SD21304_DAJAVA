@@ -32,6 +32,9 @@ public class SecurityConfig {
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN", "X-Expected-Updated-At", "Accept"));
         config.setExposedHeaders(List.of("Cache-Control"));
+        config.setAllowedOrigins(List.of(
+        "https://ten-domain-production.vercel.app",
+        "https://nhom2-sd-21304-dajava-1219bhmyj-1-goat-10-cows1.vercel.app"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
