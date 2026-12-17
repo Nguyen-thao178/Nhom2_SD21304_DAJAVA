@@ -1,3 +1,6 @@
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+const apiUrl = (path) => (path.startsWith('http') ? path : API_BASE + path)
+
 let csrf = null
 let csrfRequest = null
 export class ApiError extends Error {
@@ -6,7 +9,7 @@ export class ApiError extends Error {
 export function clearCsrf() { csrf = null; csrfRequest = null }
 async function token() {
   if (csrf) return csrf
-  if (!csrfRequest) csrfRequest = fetch('/api/v1/auth/csrf', { credentials: 'include' }).then(async response => {
+  if (!csrfRequest) csrfRequest = fetch(apiUrl('/api/v1/auth/csrf'), { credentials: 'include' }).then(async response => {
     if (!response.ok) throw new Error('Không lấy được phiên bảo mật. Kiểm tra kết nối server.')
     return response.json()
   }).then(value => { csrf = value; return value }).finally(() => { csrfRequest = null })
@@ -28,7 +31,7 @@ export async function api(path, options = {}) {
   if (!['GET', 'HEAD'].includes(method)) { const value = await token(); headers[value.headerName] = value.token; headers['Content-Type'] = 'application/json' }
   let response
   const body = options.body === undefined ? undefined : JSON.stringify(normalizeNfc(options.body))
-  try { response = await fetch(path, { ...options, method, headers, credentials: 'include', body }) }
+  try { response = await fetch(apiUrl(path), { ...options, method, headers, credentials: 'include', body }) }
   catch { throw new Error('Không kết nối được server. Chưa xác định kết quả; giữ mã yêu cầu và tải lại để kiểm tra trước khi thao tác tiếp.') }
   const data = normalizeNfc(await response.json().catch(() => ({})))
   if (!response.ok) { if ([401, 403].includes(response.status)) clearCsrf(); throw new ApiError(response.status, data) }
